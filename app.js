@@ -1,5 +1,5 @@
 
-import { draw, outcomes, frequencies, csv } from './random.js';
+import { outcomes, frequencies, csv } from './random.js';
 // ============================================================
 // 1. INITIAL SETUP
 // ============================================================
@@ -10,24 +10,33 @@ const $ = id => document.getElementById(id);
 // Check whether the user prefers reduced motion
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Randomly assign the two raffle methods
-const swap = Math.random() < 0.5;
-
-// Store information about the current raffle session
-const session = {
-    version: 3,
-    id: crypto.randomUUID(),
-    startedAt: new Date().toISOString(),
-
-    assignment: {
-        A: swap ? 'quantum' : 'classical',
-        B: swap ? 'classical' : 'quantum'
-    },
-    draws: [],
-    dataViewedAt: null,
-    bulk: []
-};
-
+// Assignment and random generation live on the server.
+const session = {version: 4, id: null, startedAt: new Date().toISOString(),
+    assignment: {A: 'hidden', B: 'hidden'}, draws: [], dataViewedAt: null, bulk: []};
+async function api(path, body) {
+    const response = await fetch('/api/' + path, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if (!response.ok) throw new Error(`Server returned ${response.status}. Check that the Python server is running.`);
+    return response.json();
+}
+let opening;
+async function ensureSession() {
+    if (!opening) opening = api('session', {}).then(data => { session.id = data.id; })
+        .catch(error => { opening = null; throw error; });
+    await opening;
+}
+const pendingRequests = new Map();
+async function serverDraw(machine, n) {
+    await ensureSession();
+    const key = machine + ':' + n;
+    const request_id = pendingRequests.get(key) || crypto.randomUUID();
+    pendingRequests.set(key, request_id);
+    const start = performance.now();
+    const data = await api('draw', {session_id:session.id, machine, n, request_id});
+    pendingRequests.delete(key);
+    $('status').textContent = `Server confirmed ${n} draw(s). Round trip: ${(performance.now()-start).toFixed(1)} ms. Request ${request_id}`;
+    return data.values;
+}
 // Track the current application state
 let busy = false;
 let dataVisible = false;
@@ -53,6 +62,9 @@ $('machines').innerHTML = ['A', 'B'].map(m => `
     >
         <div class="machine-top">
             <span class="machine-label">MACHINE ${m}</span>
+            <span class="method" id="method${m}">
+                Mystery method
+            </span>
         </div>
         <h2>Lucky Spin</h2>
         <div class="reels" aria-hidden="true">
@@ -131,6 +143,8 @@ function controls() {
 
     $('reset').disabled = busy;
     $('showData').disabled = busy;
+    $('run').disabled = busy;
+    $('reveal').disabled = busy;
 }
 
 // ============================================================
@@ -145,7 +159,9 @@ for (const m of ['A', 'B']) {
         controls();
 
         // Generate the actual raffle result
-        const n = draw(session.assignment[m]);
+        let n;
+        try { [n] = await serverDraw(m, 1); }
+        catch (error) { $('outcome' + m).textContent = error.message; busy = false; controls(); return; }
 
         // Get the machine and its three reels
         const machine = $('machine' + m);
@@ -192,7 +208,8 @@ for (const m of ['A', 'B']) {
             index: n,
             outcome: outcomes[n],
             at: new Date().toISOString(),
-            afterDataView: dataVisible
+            afterDataView: dataVisible,
+            afterReveal: Boolean(session.revealedAt)
         });
 
         // Display the winning outcome
@@ -233,7 +250,7 @@ function renderSpinData() {
     $('spinSummary').textContent = `Your saved spins: A = ${stats.A.n}, B = ${stats.B.n}. Bulk simulations are excluded.`;
     $('spinResults').innerHTML = outcomes.map((o, i) => '<tr><th scope="row">' + o + '</th>' +
         ['A', 'B'].map(m => '<td>' + stats[m].count[i] + '</td><td>' +
-        (stats[m].n ? (stats[m].count[i] / stats[m].n * 100).toFixed(2) + '%' : '—') + '</td>').join('') + '</tr>').join('');
+        (stats[m].n ? (stats[m].count[i] / stats[m].n * 100).toFixed(2) + '%' : '—') + '</td>').join('') + '<td>12.5%</td></tr>').join('');
     $('fairnessSummary').textContent = ['A','B'].map(m => stats[m].n
         ? `Machine ${m}: average distance from 12.5% is ${stats[m].deviation.toFixed(2)} percentage points.`
         : `Machine ${m}: no spins yet.`).join(' ');
@@ -290,7 +307,7 @@ $('exportSession').onclick = () => {
 
     download(
         `raffle-${session.id}.json`,
-        JSON.stringify({...session, assignment: {A: 'hidden', B: 'hidden'}}, null, 2),
+        JSON.stringify(session, null, 2),
         'application/json'
     );
 };
@@ -299,7 +316,8 @@ $('exportSession').onclick = () => {
 // 9. RUN BULK RAFFLE TRIALS
 // ============================================================
 
-$('run').onclick = () => {
+$('run').onclick = async () => {
+    if (busy) return;
 
     // Read and validate the number of trials
     const input = $('trials');
@@ -322,15 +340,14 @@ $('run').onclick = () => {
             B: []
         }
     };
-    // Generate results for both machines
-    for (const m of ['A', 'B']) {
-
-        for (let i = 0; i < n; i++) {
-            batch.values[m].push(
-                draw(session.assignment[m])
-            );
-        }
-    }
+    busy = true; controls();
+    $('labStatus').textContent = 'Running on the server…';
+    try {
+        for (const m of ['A', 'B']) batch.values[m] = await serverDraw(m, n);
+    } catch (error) {
+        $('labStatus').textContent = error.message;
+        return;
+    } finally { busy = false; controls(); }
 
     // Save the batch to the session
     session.bulk.push(batch);
@@ -391,7 +408,7 @@ $('exportTrials').onclick = () => {
                     batch.id,
                     batch.at,
                     m,
-                    'hidden',
+                    session.assignment[m],
                     i + 1,
                     n.toString(2).padStart(3, '0'),
                     outcomes[n]
@@ -435,3 +452,18 @@ window.addEventListener('beforeunload', e => {
         e.returnValue = '';
     }
 });
+
+$('reveal').onclick = async () => {
+    if (busy) return;
+    busy = true; controls();
+    try {
+        await ensureSession();
+        const result = await api('reveal', {session_id:session.id});
+        session.assignment = result.assignment;
+        session.revealedAt = new Date().toISOString();
+        for (const m of ['A','B']) $('method'+m).textContent = result.assignment[m] === 'quantum'
+            ? 'Qiskit software simulator' : 'Python classical PRNG';
+        $('revealStatus').textContent = 'Methods revealed. Neither uses physical quantum hardware. Complete the post-reveal survey now.';
+    } catch (error) { $('revealStatus').textContent = error.message; }
+    finally { busy = false; controls(); }
+};

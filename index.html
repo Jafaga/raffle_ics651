@@ -29,9 +29,9 @@
                 <span class="eyebrow">
                     Inspired by Welina Mānoa Raffle Picking
                 </span>
+                <h1>Try it out<span> !</span></h1>
                 <p>
-                    Have you ever think about whether a digital raffle is fair? Try both machines, not knowing which
-                    is a classical machine and a quantum machine. 
+                    Does a digital raffle feel fair? Try two mystery machines: a classical PRNG and a Qiskit quantum-circuit simulator. Neither uses physical quantum hardware.
                 </p>
             </div>
         </section>
@@ -61,15 +61,15 @@
                 </div>
                 <div id="machines"></div>
                 <p class="play-note">
-                    **Note: You can spin as much as you want**
+                    Spin freely, or use 5 spins per machine for the optional survey.
                 </p>
             </section>
             <!-- Guide Sidebar -->
             <aside class="guide">
                 <span class="guide-icon" aria-hidden="true">?</span>
                 <h2>
-                    1/8 chance.<br>
-                    Two methods.
+                    Same chances.<br>
+                    Two different methods.
                 </h2>
                 <p>Each machine has 8 possible results:</p>
                 <div class="odds">
@@ -77,13 +77,13 @@
                     <span>+ 1 “No Winner” result</span>
                 </div>
                 <p>
-                    Each result has a <strong>12.5%</strong>.
+                    Each result has a <strong>1 in 8 chance (12.5%)</strong>.
                     No Winner counts as a result, too.
                 </p>
                 <div class="guide-divider"></div>
                 <h3>How are your spins adding up?</h3>
                 <p>
-                    Every spin saves its result in this tab. View your data whenever you want, then keep spinning.
+                    Each spin is generated and logged by the Python server, then displayed in this tab. View your data whenever you want, then keep spinning.
                 </p>
                 <button id="showData" class="secondary">
                     View my data
@@ -99,8 +99,8 @@
             <h2>What do your results show?</h2>
             <p id="spinSummary" role="status"></p>
             <div class="table-wrap"><table>
-                <caption>Actual win % = player wins ÷ total spins on that machine × 100. The No Winner row shows the no-winner percentage.</caption>
-                <thead><tr><th>Outcome</th><th>A count</th><th>A win %</th><th>B count</th><th>B win %</th></tr></thead>
+                <caption>Individual spins only · No Winner is included as an equal outcome</caption>
+                <thead><tr><th>Outcome</th><th>A count</th><th>A share</th><th>B count</th><th>B share</th><th>Expected share</th></tr></thead>
                 <tbody id="spinResults"></tbody>
             </table></div>
             <h3>How close are the results to equal chances?</h3>
@@ -110,12 +110,17 @@
                 <div class="table-wrap"><table><thead><tr><th>Spin</th><th>Machine</th><th>Result</th></tr></thead><tbody id="spinHistory"></tbody></table></div>
             </details>
             <div class="actions"><button id="keepSpinning">Keep spinning</button><button id="exportSpins" class="secondary" disabled>Download my spins CSV</button></div>
-            <p>Methods stay hidden so you can compare A and B. Both use software randomness; the quantum mode simulates measurements and does not use real quantum hardware.</p>
+            <p>Methods stay hidden until you choose Reveal the methods. Both use software randomness; the quantum mode simulates measurements and does not use real quantum hardware.</p>
         </section>
         <!-- Experiment / Bulk Trials Section -->
         <section class="panel" id="lab">
-            <div class="eyebrow"> Simulating more than 8 batches</div>
+            <div class="eyebrow">Try simulating more than 8 batches</div>
             <h2>Going bigger...</h2>
+            <p>
+                Bulk draws are separate from your individual spins.
+                Small differences are normal; frequencies alone cannot
+                prove fairness.
+            </p>
             <!-- Trial Controls -->
             <div class="actions">
                 <label>
@@ -142,23 +147,33 @@
             <!-- Results Table -->
             <div class="table-wrap">
                 <table>
+                    <caption>
+                        Most recent bulk run · expected share: 12.5% per outcome
+                    </caption>
                     <thead>
                         <tr>
                             <th>Outcome</th>
                             <th>A count</th>
-                            <th>A win %</th>
+                            <th>A share</th>
                             <th>B count</th>
-                            <th>B win %</th>
+                            <th>B share</th>
                         </tr>
                     </thead>
                     <tbody id="results"></tbody>
                 </table>
             </div>
         </section>
+        <section class="panel">
+            <div class="eyebrow">AFTER YOUR INITIAL RATINGS</div>
+            <h2>What was behind each machine?</h2>
+            <p>For the optional survey, record your initial fairness and trust ratings before revealing.</p>
+            <button id="reveal">Reveal the methods</button>
+            <p id="revealStatus" role="status"></p>
+        </section>
         <!-- Footer -->
         <footer>
             <p id="status" role="status">
-                Results stay in this tab.
+                The server saves draw records locally; this tab keeps your current session.
                 Download them before closing or starting fresh if you want to keep them.
             </p>
             <div class="actions">
@@ -170,14 +185,13 @@
                     Export session JSON
                 </button>
                 <button id="reset" class="secondary">
-                    Ref-resh
+                    Start fresh
                 </button>
             </div>
             <p class="fine">
                 An educational simulation of fairness and perceived trust.
-                No accounts, tracking, prizes, or real quantum hardware.
+                No accounts, prizes, or real quantum hardware. Anonymous draw logs are saved on the server.
             </p>
-            <p class="fine">Created by Justine Afaga · <a href="https://github.com/Jafaga" style="color: inherit; text-underline-offset: 3px;">GitHub @Jafaga</a></p>
         </footer>
 
     </main>

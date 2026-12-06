@@ -1,0 +1,62 @@
+{
+  "n_per_method": 10000,
+  "seeds": {
+    "classical": 65101,
+    "quantum": 65102
+  },
+  "alpha": 0.05,
+  "python": "3.9.6",
+  "packages": {
+    "qiskit": "2.2.3",
+    "qiskit-aer": "0.17.2",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1"
+  },
+  "methods": {
+    "classical": {
+      "counts": [
+        1243,
+        1224,
+        1247,
+        1224,
+        1255,
+        1280,
+        1253,
+        1274
+      ],
+      "chi_square": 2.336,
+      "df": 7,
+      "p_value": 0.9389321676640778,
+      "cohens_w": 0.01528397853963424,
+      "max_deviation_percentage_points": 0.30000000000000027,
+      "sha256": "1ee3d1b8d511eaf0e9d5991363188a46d6b983b8dd49b6780047b64fba7be656",
+      "holm_p_value": 0.9389321676640778
+    },
+    "quantum": {
+      "counts": [
+        1273,
+        1247,
+        1236,
+        1332,
+        1258,
+        1190,
+        1250,
+        1214
+      ],
+      "chi_square": 9.9344,
+      "df": 7,
+      "p_value": 0.19232154424690961,
+      "cohens_w": 0.03151888322894705,
+      "max_deviation_percentage_points": 0.8200000000000013,
+      "sha256": "ec940712c70c942452d7b456434c6f013cfcbae2922784356fcf8b8e6b5eaf0d",
+      "holm_p_value": 0.38464308849381923
+    }
+  },
+  "scope": "Software simulation only; no human participants or physical QRNG.",
+  "homogeneity": {
+    "chi_square": 9.917380300274457,
+    "df": 7,
+    "p_value": 0.19330400427846944,
+    "cramers_v": 0.022268116557394857
+  }
+}

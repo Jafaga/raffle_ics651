@@ -1,0 +1,54 @@
+{
+  "transport": "HTTP over loopback TCP; no remote-device or WAN measurement",
+  "base_url": "http://127.0.0.1:8000",
+  "events": [
+    {
+      "endpoint": "POST /api/session",
+      "status": 201,
+      "request_bytes": 2,
+      "roundtrip_ms": 6.777
+    },
+    {
+      "endpoint": "POST /api/draw",
+      "status": 200,
+      "request_bytes": 136,
+      "roundtrip_ms": 12.508,
+      "machine": "A",
+      "draw_count": 10000,
+      "server_ms": 10.283624999999574
+    },
+    {
+      "endpoint": "POST /api/draw",
+      "status": 200,
+      "request_bytes": 136,
+      "roundtrip_ms": 1.676,
+      "identical_replay": true
+    },
+    {
+      "endpoint": "POST /api/draw",
+      "status": 200,
+      "request_bytes": 136,
+      "roundtrip_ms": 4.155,
+      "machine": "B",
+      "draw_count": 10000,
+      "server_ms": 2.016916000002311
+    },
+    {
+      "endpoint": "POST /api/draw",
+      "status": 200,
+      "request_bytes": 136,
+      "roundtrip_ms": 1.359,
+      "identical_replay": true
+    },
+    {
+      "endpoint": "POST /api/reveal",
+      "status": 200,
+      "request_bytes": 54,
+      "roundtrip_ms": 0.856
+    }
+  ],
+  "assignment": {
+    "A": "quantum",
+    "B": "classical"
+  }
+}
