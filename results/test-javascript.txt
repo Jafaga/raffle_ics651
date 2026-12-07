@@ -1,0 +1,16 @@
+
+> is-this-raffle-fair@1.0.0 test
+> node --test
+
+✔ classical maps all eight equal-width intervals, including edges (0.308625ms)
+✔ three ideal measurements map all eight equally likely bit patterns (0.071125ms)
+✔ measurement threshold and no-winner outcome (0.04275ms)
+✔ frequency totals and CSV escaping (0.82275ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.3945
